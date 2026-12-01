@@ -1,0 +1,60 @@
+name: E2E (macOS WebKit)
+
+# Informational, not a required check: the WebGL export test on Apple's WebKit.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'test/e2e/**'
+      - 'public/**'
+      - 'index.html'
+      - 'vite.config.ts'
+      - 'playwright.config.ts'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/e2e-macos-webkit.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-macos-webkit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e-macos-webkit:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ vars.NODE_VERSION || '22' }}
+          cache: 'pnpm'
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright WebKit
+        run: npx playwright install webkit
+
+      - name: Run WebGL export test on WebKit
+        run: pnpm test:e2e --project=webkit --project=webkit-mobile test/e2e/workflows/download-matches-preview.spec.ts
+        env:
+          CI: true
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-macos-webkit
+          path: test-results/playwright-report
+          if-no-files-found: ignore
