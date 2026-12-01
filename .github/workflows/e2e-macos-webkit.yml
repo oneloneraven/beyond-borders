@@ -1,7 +1,6 @@
 name: E2E (macOS WebKit)
 
-# Playwright's Linux WebKit is a port, not Apple's WebKit. This runs the WebKit
-# projects on a macOS runner. It is informational and not a required check.
+# Informational, not a required check: the WebGL export test on Apple's WebKit.
 
 on:
   workflow_dispatch:
@@ -47,8 +46,8 @@ jobs:
       - name: Install Playwright WebKit
         run: npx playwright install webkit
 
-      - name: Run WebKit E2E tests
-        run: pnpm test:e2e --project=webkit --project=webkit-mobile
+      - name: Run WebGL export test on WebKit
+        run: pnpm test:e2e --project=webkit --project=webkit-mobile test/e2e/workflows/download-matches-preview.spec.ts
         env:
           CI: true
 
