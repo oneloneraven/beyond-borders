@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { flags } from '@/flags/flags';
+import * as v from 'valibot';
 import { FlagSpec } from '@/flags/schema';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,9 +9,9 @@ describe('flags data', () => {
   it('has at least one flag and validates against schema', () => {
     expect(flags.length).toBeGreaterThan(0);
     for (const f of flags) {
-      const parsed = FlagSpec.safeParse(f);
+      const parsed = v.safeParse(FlagSpec, f);
       if (!parsed.success) {
-        console.error(`Flag ${f.id} failed validation:`, parsed.error.issues);
+        console.error(`Flag ${f.id} failed validation:`, parsed.issues);
       }
       expect(parsed.success, `Flag ${f.id} failed schema validation`).toBe(true);
     }
