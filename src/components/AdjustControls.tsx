@@ -1,4 +1,3 @@
-import React from 'react';
 import * as Slider from '@radix-ui/react-slider';
 import type { PresentationMode } from './PresentationModeSelector';
 import type { FlagSpec } from '@/flags/schema';

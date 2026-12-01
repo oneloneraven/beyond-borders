@@ -1,5 +1,3 @@
-import React from 'react';
-
 export type PresentationMode = 'ring' | 'segment' | 'cutout';
 
 export interface PresentationModeSelectorProps {
