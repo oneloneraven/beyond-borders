@@ -1,4 +1,3 @@
-import React from 'react';
 import { StepLayout } from './StepLayout';
 import { PresentationModeSelector, type PresentationMode } from './PresentationModeSelector';
 import { AdjustControls } from './AdjustControls';
