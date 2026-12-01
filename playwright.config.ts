@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// Playwright's Linux WebKit port fails this spec; real macOS WebKit passes it (e2e-macos-webkit.yml).
+const linuxWebKitIgnore = process.platform === 'linux' ? /download-matches-preview/ : undefined;
+
 export default defineConfig({
   testDir: 'test/e2e',
   outputDir: process.env.PLAYWRIGHT_OUTPUT_DIR || 'test-results/playwright',
@@ -53,6 +56,7 @@ export default defineConfig({
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
+      testIgnore: linuxWebKitIgnore,
     },
     // Chromium (Mobile)
     {
@@ -63,6 +67,7 @@ export default defineConfig({
     {
       name: 'webkit-mobile',
       use: { ...devices['iPhone 12'] },
+      testIgnore: linuxWebKitIgnore,
     },
   ],
   webServer: {
