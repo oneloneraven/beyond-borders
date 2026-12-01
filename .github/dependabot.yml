@@ -26,16 +26,16 @@ updates:
           - 'minor'
           - 'patch'
 
-  - package-ecosystem: "opentofu"
-    directory: "/infra"
+  - package-ecosystem: 'opentofu'
+    directory: '/infra'
     schedule:
-      interval: "weekly"
+      interval: 'weekly'
     labels:
-      - "release: patch"
+      - 'release: patch'
     cooldown:
       default-days: 3
     groups:
       minor-and-patch:
         update-types:
-          - "minor"
-          - "patch"
+          - 'minor'
+          - 'patch'
