@@ -1,13 +1,6 @@
 locals {
   zone_id = "2e535ba3c51ef4badc9a14b2ef41aa55"
 
-  github_pages_ips = {
-    "6b9f9d76c54febf5e243c4e2befd7da7" = "185.199.111.153"
-    "08eca9515ec932725bb8712564b7e3ae" = "185.199.110.153"
-    "fd4db635b277eaad486506871100c712" = "185.199.109.153"
-    "61f809ae720913f3e4a055b160cbc073" = "185.199.108.153"
-  }
-
   dkim_selectors = {
     "1ec9450531e4cec3a937563e39eb86a0" = "dkim"
     "c83811748db7f1d50b1792cfaaa2b75b" = "dkim02"
@@ -20,21 +13,25 @@ locals {
   }
 }
 
-resource "cloudflare_dns_record" "github_pages" {
-  for_each = local.github_pages_ips
-  zone_id  = local.zone_id
-  name     = var.app_zone_name
-  type     = "A"
-  content  = each.value
-  ttl      = 1
-  proxied  = true
+resource "cloudflare_dns_record" "app_apex" {
+  zone_id = local.zone_id
+  name    = var.app_zone_name
+  type    = "A"
+  content = "192.0.2.1"
+  ttl     = 1
+  proxied = true
+  comment = "Placeholder so the Worker route answers on this hostname; traffic never reaches this IP."
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "cloudflare_dns_record" "www" {
   zone_id = local.zone_id
   name    = "www.${var.app_zone_name}"
   type    = "CNAME"
-  content = "ravendarque.github.io"
+  content = var.app_zone_name
   ttl     = 1
   proxied = true
   settings = {
@@ -110,5 +107,26 @@ resource "cloudflare_dns_record" "mail_domain_verification" {
 
   lifecycle {
     prevent_destroy = true
+  }
+}
+
+locals {
+  cloudflare_cas = ["letsencrypt.org", "pki.goog", "ssl.com", "sectigo.com"]
+  caa_records = merge(
+    { for ca in local.cloudflare_cas : "issue-${ca}" => { tag = "issue", value = ca } },
+    { for ca in local.cloudflare_cas : "issuewild-${ca}" => { tag = "issuewild", value = ca } },
+  )
+}
+
+resource "cloudflare_dns_record" "app_caa" {
+  for_each = local.caa_records
+  zone_id  = local.zone_id
+  name     = var.app_zone_name
+  type     = "CAA"
+  ttl      = 3600
+  data = {
+    flags = 0
+    tag   = each.value.tag
+    value = each.value.value
   }
 }

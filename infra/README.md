@@ -1,17 +1,17 @@
 # Infrastructure
 
-The DNS records for `wearebeyondborders.com` are managed here with [OpenTofu](https://opentofu.org), the open-source fork of Terraform (same HCL, providers and state format). The only things outside OpenTofu are the state bucket (it must exist before OpenTofu can use it) and the CI credentials below.
+The DNS records, TLS and HSTS, DNSSEC, CAA, security headers and the `www` redirect for `wearebeyondborders.com` are managed here with [OpenTofu](https://opentofu.org), the open-source fork of Terraform (same HCL, providers and state format). The only things outside OpenTofu are the state bucket (it must exist before OpenTofu can use it) and the CI credentials below.
 
 State lives in the R2 bucket `beyond-borders-tfstate`, never in git.
 
-The records predate OpenTofu, so `imports.tf` adopts them by id. Once they're in state, an import block is a no-op.
+The records predate OpenTofu and were adopted with import blocks, so the mail records' `for_each` keys are their Cloudflare record ids. Changing a key would delete and recreate the record.
 
 ## Workflows
 
-| Workflow              | Trigger                                             | What it does                                                            |
-| --------------------- | --------------------------------------------------- | ----------------------------------------------------------------------- |
-| `infra.yml`           | PR touching `infra/` (plan); push to `main` (apply) | Format check, validate, plan; refuses any plan that deletes or replaces |
-| `bootstrap-state.yml` | Manual                                              | Creates the state bucket if it's missing; safe to re-run                |
+| Workflow              | Trigger                                                     | What it does                                                                                                     |
+| --------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `infra.yml`           | PR touching `infra/` (plan); push to `main` (apply); manual | Format check, validate, plan; refuses any plan that deletes or replaces, unless run by hand with `allow_deletes` |
+| `bootstrap-state.yml` | Manual                                                      | Creates the state bucket if it's missing; safe to re-run                                                         |
 
 ## Setup
 
@@ -19,17 +19,18 @@ The records predate OpenTofu, so `imports.tf` adopts them by id. Once they're in
 2. Create the CI tokens below, the R2 state credentials, and the GitHub secrets and variables: `node <plugin>/skills/bootstrap/scripts/secrets.mjs cloudflare-tokens <project dir>` does the CI tokens and `secrets.mjs cloudflare-r2 <project dir>` the state credentials, or follow this page by hand.
 3. Run "Bootstrap OpenTofu state bucket".
 4. Run "Infra" (dispatch it, or merge a change under `infra/`).
+5. Add the DS record from `tofu output app_dnssec_ds_record` (or the Infra run's log) at the registrar.
 
 ### Cloudflare API tokens
 
 Create each as an account-owned token with a one-year expiry, scoped to this account and, for zone permissions, to `wearebeyondborders.com` only.
 
-| Token       | GitHub secret                                        | Permissions                                                                                                                    |
-| ----------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Preview     | `CLOUDFLARE_PREVIEW_TOKEN` (repository)              | Account: Workers Scripts Edit, Account Settings Read                                                                           |
-| Deploy      | `CLOUDFLARE_DEPLOY_TOKEN` (environment `production`) | Account: Workers Scripts Edit, Account Settings Read. Zone: Workers Routes Edit                                                |
-| Infra plan  | `CLOUDFLARE_INFRA_PLAN_TOKEN` (repository)           | Account: Workers R2 Storage Read, Transform Rules Read. Zone: DNS Read, Zone Settings Read, Zone WAF Read, Cache Settings Read |
-| Infra apply | `CLOUDFLARE_INFRA_APPLY_TOKEN` (environment `infra`) | Account: Workers R2 Storage Edit, Transform Rules Edit. Zone: DNS Edit, Zone Settings Edit, Zone WAF Edit, Cache Settings Edit |
+| Token       | GitHub secret                                        | Permissions                                                                                                                                          |
+| ----------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Preview     | `CLOUDFLARE_PREVIEW_TOKEN` (repository)              | Account: Workers Scripts Edit, Account Settings Read                                                                                                 |
+| Deploy      | `CLOUDFLARE_DEPLOY_TOKEN` (environment `production`) | Account: Workers Scripts Edit, Account Settings Read. Zone: Workers Routes Edit                                                                      |
+| Infra plan  | `CLOUDFLARE_INFRA_PLAN_TOKEN` (repository)           | Account: Workers R2 Storage Read, Transform Rules Read. Zone: DNS Read, Zone Settings Read, Zone WAF Read, Cache Settings Read, Single Redirect Read |
+| Infra apply | `CLOUDFLARE_INFRA_APPLY_TOKEN` (environment `infra`) | Account: Workers R2 Storage Edit, Transform Rules Edit. Zone: DNS Edit, Zone Settings Edit, Zone WAF Edit, Cache Settings Edit, Single Redirect Edit |
 
 Transform Rules is account-scoped, so the infra tokens' Transform Rules permission covers every zone in the account, not just `wearebeyondborders.com`.
 
@@ -56,6 +57,10 @@ PR plans run with the read-only pair, so code in a pull request can't rewrite st
 
 `CLOUDFLARE_ACCOUNT_ID` as a repository variable. It isn't confidential.
 
+## Deleting resources
+
+`infra.yml` refuses a plan that deletes or replaces anything, so a merge that removes a resource fails its apply and changes nothing. To apply it on purpose, read the failed run's plan, then run "Infra" by hand on `main` with `allow_deletes` ticked. It runs in the `infra` environment, so only `main` can do it. Resources with `prevent_destroy` still refuse; removing that is the teardown below.
+
 ## Disaster recovery
 
 1. Run "Bootstrap OpenTofu state bucket".
@@ -69,3 +74,4 @@ Deliberately deleting the project's infrastructure:
 2. Locally, with the infra apply token and state credentials in your environment: `tofu init -backend-config="endpoints={s3=\"https://<account id>.r2.cloudflarestorage.com\"}"` then `tofu destroy`.
 3. Empty and delete the `beyond-borders-tfstate` bucket in the dashboard.
 4. Revoke the four Cloudflare tokens and the R2 credentials.
+5. Remove the DS record at the registrar.

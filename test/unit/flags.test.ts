@@ -10,7 +10,7 @@ describe('flags data', () => {
     for (const f of flags) {
       const parsed = FlagSpec.safeParse(f);
       if (!parsed.success) {
-        console.error(`Flag ${f.id} failed validation:`, parsed.error.errors);
+        console.error(`Flag ${f.id} failed validation:`, parsed.error.issues);
       }
       expect(parsed.success, `Flag ${f.id} failed schema validation`).toBe(true);
     }
