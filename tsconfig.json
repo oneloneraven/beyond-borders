@@ -10,9 +10,8 @@
     "jsx": "react-jsx",
     "allowJs": false,
     "noEmit": true,
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["./src/*"]
     },
     "types": ["vitest/globals", "vite/client", "node"],
     "skipLibCheck": true

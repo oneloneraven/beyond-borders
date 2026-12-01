@@ -1,0 +1,57 @@
+// Bindings are repeated in every environment: an environment that omits one does not inherit it.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "beyond-borders",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": false,
+  "observability": {
+    "enabled": true,
+  },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"],
+  },
+  "vars": {
+    "APP_ENV": "development",
+  },
+  "env": {
+    "production": {
+      "vars": {
+        "APP_ENV": "production",
+      },
+      "assets": {
+        "directory": "./dist",
+        "binding": "ASSETS",
+        "not_found_handling": "single-page-application",
+        "run_worker_first": ["/api/*"],
+      },
+      "routes": [
+        {
+          "pattern": "wearebeyondborders.com/*",
+          "zone_name": "wearebeyondborders.com",
+        },
+      ],
+    },
+    "preview": {
+      "vars": {
+        "APP_ENV": "preview",
+      },
+      "assets": {
+        "directory": "./dist",
+        "binding": "ASSETS",
+        "not_found_handling": "single-page-application",
+        "run_worker_first": ["/api/*"],
+      },
+      "workers_dev": true,
+      "preview_urls": true,
+      "previews": {
+        "vars": {
+          "APP_ENV": "preview",
+        },
+      },
+    },
+  },
+}
