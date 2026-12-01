@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import * as v from 'valibot';
 import { FlagSpec, Stripe } from '@/flags/schema';
 
 describe('flags schema', () => {
@@ -15,12 +16,12 @@ describe('flags schema', () => {
         },
       },
     };
-    const parsed = FlagSpec.parse(specimen);
+    const parsed = v.parse(FlagSpec, specimen);
     expect(parsed.id).toBe('trans-pride');
   });
 
   it('rejects invalid color', () => {
-    const bad = Stripe.safeParse({ color: 'blue', weight: 1 });
+    const bad = v.safeParse(Stripe, { color: 'blue', weight: 1 });
     expect(bad.success).toBe(false);
   });
 });
