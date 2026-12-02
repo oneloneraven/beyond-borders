@@ -1,7 +1,6 @@
-// Flat config for ESLint v9
+// Flat config for ESLint v10
 const tsParser = require('@typescript-eslint/parser');
 const tsPlugin = require('@typescript-eslint/eslint-plugin');
-const reactPlugin = require('eslint-plugin-react');
 const reactHooksPlugin = require('eslint-plugin-react-hooks');
 const eslintConfigPrettier = require('eslint-config-prettier/flat');
 
@@ -20,7 +19,6 @@ module.exports = [
     },
     plugins: {
       '@typescript-eslint': tsPlugin,
-      react: reactPlugin,
       'react-hooks': reactHooksPlugin,
     },
     // keep a concise, safe rule set (we avoid spreading plugin configs to prevent
@@ -29,17 +27,11 @@ module.exports = [
       // TypeScript
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       '@typescript-eslint/explicit-function-return-type': 'off',
-      // React
-      'react/react-in-jsx-scope': 'off',
       // Hooks
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
       // stylistic
       'no-console': 'warn',
-    },
-
-    settings: {
-      react: { version: 'detect' },
     },
   },
   // Prettier: turn off ESLint rules that conflict with Prettier (must be last)
