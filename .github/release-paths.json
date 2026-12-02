@@ -14,7 +14,6 @@
     "LICENSE",
     "test/",
     "eslint.config.cjs",
-    ".eslintrc.cjs",
     "playwright.config.ts",
     ".bootstrap/record.json"
   ],
