@@ -4,7 +4,8 @@
   "visibility": "public",
   "flags": {
     "beta": false,
-    "owner_org": false
+    "owner_org": false,
+    "uptime": true
   },
   "skipped": {},
   "exceptions": []
