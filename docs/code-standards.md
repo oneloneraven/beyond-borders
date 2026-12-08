@@ -238,6 +238,23 @@ The application uses CSS custom properties for consistent spacing:
 2. **User Feedback**: Show loading states, not error states for optional operations
 3. **Validation**: Validate data at boundaries (component props, function inputs)
 
+### Logging
+
+- Logs go through `src/lib/log.js`. `fetch` is wrapped in
+  `withErrorBoundary`, which logs each request as one JSON line, writes its
+  request metrics (the fixed fields in `src/lib/metrics.js`) to Analytics
+  Engine, and answers an uncaught error with a reference id.
+- The logger drops any field outside its allowlist; add one only after
+  checking it against the rules in
+  [privacy](privacy.md#operational-telemetry). A route is logged as its
+  template (`/api/items/:param`), never the raw path, and an error as its
+  class and stack frames, never its message. Never log a body, an email
+  address, a password, token or cookie, user content, or who a person is:
+  give them the error's reference id instead.
+- No secret in a URL. Tokens, codes and credentials travel in a request body
+  or a header, never a path or query string: the host's request logs,
+  browser history and the `Referer` header all keep URLs.
+
 ### Performance
 
 1. **Memoization**: Memoize expensive computations and object references
