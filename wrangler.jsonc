@@ -17,11 +17,15 @@
   "vars": {
     "APP_ENV": "development",
   },
+  "analytics_engine_datasets": [{ "binding": "REQUESTS", "dataset": "beyond_borders_requests" }],
   "env": {
     "production": {
       "vars": {
         "APP_ENV": "production",
       },
+      "analytics_engine_datasets": [
+        { "binding": "REQUESTS", "dataset": "beyond_borders_requests" },
+      ],
       "assets": {
         "directory": "./dist",
         "binding": "ASSETS",
@@ -39,6 +43,9 @@
       "vars": {
         "APP_ENV": "preview",
       },
+      "analytics_engine_datasets": [
+        { "binding": "REQUESTS", "dataset": "beyond_borders_requests" },
+      ],
       "assets": {
         "directory": "./dist",
         "binding": "ASSETS",
@@ -51,6 +58,9 @@
         "vars": {
           "APP_ENV": "preview",
         },
+        "analytics_engine_datasets": [
+          { "binding": "REQUESTS", "dataset": "beyond_borders_requests" },
+        ],
       },
     },
   },

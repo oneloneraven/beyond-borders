@@ -34,6 +34,8 @@ module.exports = [
       'no-console': 'warn',
     },
   },
+  // The shared logger is the one place that writes to the console.
+  { files: ['src/lib/log.js'], rules: { 'no-console': 'off' } },
   // Prettier: turn off ESLint rules that conflict with Prettier (must be last)
   eslintConfigPrettier,
 ];
