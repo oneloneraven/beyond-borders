@@ -5,3 +5,7 @@ ignoredBuiltDependencies:
 # wrangler's local runtime downloads its platform binary at install.
 onlyBuiltDependencies:
   - workerd
+
+overrides:
+  # GHSA-4x64-245j-54h4: svgo still asks for css-what 7, which has no patched release.
+  'css-what@7': '^8.1.0'
