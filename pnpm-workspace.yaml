@@ -9,3 +9,5 @@ onlyBuiltDependencies:
 overrides:
   # GHSA-4x64-245j-54h4: svgo still asks for css-what 7, which has no patched release.
   'css-what@7': '^8.1.0'
+  # GHSA-42h4-gpjh-8xhf, GHSA-qx47-vpjg-465w and GHSA-pvqx-4ghw-x6gp: svgo's css-select still asks for domutils 3, which has no patched release.
+  'domutils@<4.1.0': '^4.1.0'
